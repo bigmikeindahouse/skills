@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Countdown to July 2027</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: linear-gradient(135deg, #0f0c29, #302b63, #24243e);
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      color: #fff;
+      overflow: hidden;
+    }
+
+    .container {
+      text-align: center;
+      padding: 2rem;
+    }
+
+    h1 {
+      font-size: 2.5rem;
+      margin-bottom: 0.5rem;
+      font-weight: 300;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+    }
+
+    .target-date {
+      font-size: 1.1rem;
+      color: #a78bfa;
+      margin-bottom: 3rem;
+      letter-spacing: 0.05em;
+    }
+
+    .countdown {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .unit {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 16px;
+      padding: 1.5rem 1.2rem;
+      min-width: 120px;
+      backdrop-filter: blur(10px);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+    }
+
+    .unit:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 8px 30px rgba(167, 139, 250, 0.2);
+      border-color: rgba(167, 139, 250, 0.4);
+    }
+
+    .value {
+      font-size: 3.5rem;
+      font-weight: 700;
+      line-height: 1;
+      background: linear-gradient(to bottom, #e0e7ff, #a78bfa);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: #94a3b8;
+      margin-top: 0.5rem;
+    }
+
+    .separator {
+      display: flex;
+      align-items: center;
+      font-size: 2rem;
+      color: rgba(167, 139, 250, 0.4);
+      padding-bottom: 1.2rem;
+    }
+
+    .progress-bar-container {
+      margin-top: 3rem;
+      width: 100%;
+      max-width: 700px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    .progress-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-bottom: 0.5rem;
+    }
+
+    .progress-track {
+      height: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #a78bfa, #6d28d9);
+      border-radius: 3px;
+      transition: width 1s ease;
+    }
+
+    @media (max-width: 768px) {
+      h1 {
+        font-size: 1.6rem;
+      }
+
+      .countdown {
+        gap: 0.8rem;
+      }
+
+      .unit {
+        min-width: 90px;
+        padding: 1rem 0.8rem;
+      }
+
+      .value {
+        font-size: 2.5rem;
+      }
+
+      .separator {
+        display: none;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .unit {
+        min-width: 80px;
+        padding: 0.8rem 0.6rem;
+      }
+
+      .value {
+        font-size: 2rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Countdown</h1>
+    <div class="target-date">July 1, 2027</div>
+
+    <div class="countdown">
+      <div class="unit">
+        <div class="value" id="months">--</div>
+        <div class="label">Months</div>
+      </div>
+      <div class="separator">:</div>
+      <div class="unit">
+        <div class="value" id="weeks">--</div>
+        <div class="label">Weeks</div>
+      </div>
+      <div class="separator">:</div>
+      <div class="unit">
+        <div class="value" id="days">--</div>
+        <div class="label">Days</div>
+      </div>
+      <div class="separator">:</div>
+      <div class="unit">
+        <div class="value" id="hours">--</div>
+        <div class="label">Hours</div>
+      </div>
+      <div class="separator">:</div>
+      <div class="unit">
+        <div class="value" id="minutes">--</div>
+        <div class="label">Minutes</div>
+      </div>
+      <div class="separator">:</div>
+      <div class="unit">
+        <div class="value" id="seconds">--</div>
+        <div class="label">Seconds</div>
+      </div>
+    </div>
+
+    <div class="progress-bar-container">
+      <div class="progress-label">
+        <span>Today</span>
+        <span id="progress-pct">0%</span>
+        <span>July 2027</span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width: 0%"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const TARGET = new Date('2027-07-01T00:00:00');
+    const START = new Date('2026-02-22T00:00:00');
+
+    function updateCountdown() {
+      const now = new Date();
+      const diff = TARGET - now;
+
+      if (diff <= 0) {
+        document.querySelectorAll('.value').forEach(el => el.textContent = '0');
+        document.getElementById('progress-pct').textContent = '100%';
+        document.getElementById('progress-fill').style.width = '100%';
+        return;
+      }
+
+      // Calculate months and remaining time
+      let months = (TARGET.getFullYear() - now.getFullYear()) * 12 + (TARGET.getMonth() - now.getMonth());
+
+      // Check if we haven't fully reached the month boundary
+      const tempDate = new Date(now);
+      tempDate.setMonth(tempDate.getMonth() + months);
+      if (tempDate > TARGET) {
+        months--;
+      }
+
+      // Remaining time after whole months
+      const afterMonths = new Date(now);
+      afterMonths.setMonth(afterMonths.getMonth() + months);
+      let remaining = TARGET - afterMonths;
+
+      const weeks = Math.floor(remaining / (1000 * 60 * 60 * 24 * 7));
+      remaining -= weeks * (1000 * 60 * 60 * 24 * 7);
+
+      const days = Math.floor(remaining / (1000 * 60 * 60 * 24));
+      remaining -= days * (1000 * 60 * 60 * 24);
+
+      const hours = Math.floor(remaining / (1000 * 60 * 60));
+      remaining -= hours * (1000 * 60 * 60);
+
+      const minutes = Math.floor(remaining / (1000 * 60));
+      remaining -= minutes * (1000 * 60);
+
+      const seconds = Math.floor(remaining / 1000);
+
+      document.getElementById('months').textContent = months;
+      document.getElementById('weeks').textContent = weeks;
+      document.getElementById('days').textContent = days;
+      document.getElementById('hours').textContent = String(hours).padStart(2, '0');
+      document.getElementById('minutes').textContent = String(minutes).padStart(2, '0');
+      document.getElementById('seconds').textContent = String(seconds).padStart(2, '0');
+
+      // Progress bar
+      const totalSpan = TARGET - START;
+      const elapsed = now - START;
+      const pct = Math.min(100, Math.max(0, (elapsed / totalSpan) * 100));
+      document.getElementById('progress-pct').textContent = pct.toFixed(1) + '%';
+      document.getElementById('progress-fill').style.width = pct + '%';
+    }
+
+    updateCountdown();
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
